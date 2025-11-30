@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: urlredirect
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: urlredirect
+  template:
+    metadata:
+      labels:
+        app: urlredirect
+    spec:
+      containers:
+        - name: urlredirect
+          image: urlredirect-service:latest
+          imagePullPolicy: Never
+          env:
+            - name: REDIS_URL
+              value: "redis://redis:6379"
+            - name: PORT
+              value: "8080"
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: urlredirect
+spec:
+  selector:
+    app: urlredirect
+  ports:
+    - port: 8080
+      targetPort: 8080
+  type: NodePort
